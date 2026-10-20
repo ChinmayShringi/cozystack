@@ -93,6 +93,13 @@ type ConfigSpec struct {
 	// +kubebuilder:default:=""
 	// +kubebuilder:validation:MaxLength=63
 	SchedulingClass string `json:"schedulingClass"`
+	// Which hypervisor runs the machine. `kubevirt` runs it as a pod inside this cluster. `proxmox` runs it on the external Proxmox VE cluster the platform's proxmox-vm package points at: the disks are vm-disk objects of the same substrate, `networks` name entries of the platform's catalog (each port gets an address from the catalog's IP pool), `instanceType` and `instanceProfile` are mapped through the catalog, and `cloudInit` plus `sshKeys` reach the guest as a NoCloud ISO. Not available there, and refused at render time rather than ignored: `external`, `gpus`, `cpuModel`, `netplanDhcp`, the `rt1` instance types, and `runStrategy` values other than Always, Halted and Manual. A machine cannot move between substrates: the chart reads the live object and refuses to switch.
+	// +kubebuilder:default:="kubevirt"
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="substrate is immutable"
+	Substrate string `json:"substrate"`
+	// Proxmox substrate settings.
+	// +kubebuilder:default:={}
+	Proxmox ProxmoxInstance `json:"proxmox"`
 }
 
 type Address struct {
@@ -151,6 +158,12 @@ type Network struct {
 	Name string `json:"name,omitempty"`
 	// Names of the cozyplane SecurityGroups, in the VirtualPrivateCloud this entry names, that the VM's interface is attached to; cozyplane takes at most 16. An interface attached to a group passes only what its groups admit, and a name no SecurityGroup of the VPC has closes it until one exists. Can change while the VM runs, without a restart. Requires the cozyplane networking variant.
 	SecurityGroups []string `json:"securityGroups,omitempty"`
+}
+
+type ProxmoxInstance struct {
+	// Proxmox node the machine runs on. Empty takes the node of its first disk, which is where all its disks have to be.
+	// +kubebuilder:default:=""
+	Node string `json:"node,omitempty"`
 }
 
 type Resources struct {
