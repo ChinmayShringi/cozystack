@@ -1,4 +1,4 @@
-{{- if .Capabilities.APIVersions.Has "sdn.cozystack.io/v1alpha1/VPC" }}
+{{- if and (.Capabilities.APIVersions.Has "sdn.cozystack.io/v1alpha1/VPC") (ne (include "virtual-machine.substrate" .) "proxmox") }}
 {{- $networks := .Values.networks | default .Values.subnets | default list }}
 {{- $primary := .Values.primaryNetwork | default dict }}
 {{- $vmName := include "virtual-machine.fullname" . }}
